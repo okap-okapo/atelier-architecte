@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon Atelier Architecture + IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1C1410;
+  --paper: #FBF7F0;
+  --warm: #F5EFE3;
+  --gold: #C4952A;
+  --gold-light: #E8C96A;
+  --blueprint: #1D3D5F;
+  --ai: #6B3FA0;
+  --ai-light: #A97FD4;
+  --ai-glow: #C8A8F066;
+  --sage: #5C7A5A;
+  --terracotta: #C05C3A;
+  --sky: #4A8FAA;
+  --success: #4CAF50;
+  --r: 12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--warm)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px}
+
+/* ── VIEWS ── */
+.view{display:none;min-height:100vh;animation:fadeIn .35s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════════════════════════
+   HOME / DASHBOARD
+══════════════════════════════ */
+#home {
+  background: linear-gradient(160deg, #1D3D5F 0%, #0D1E30 45%, #1A0B2E 100%);
+  position:relative; overflow:hidden;
+}
+.home-grid {
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(100,160,200,.1) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(100,160,200,.1) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;
+}
+.home-inner{max-width:900px;margin:0 auto;padding:40px 24px;position:relative;z-index:2}
+
+.avatar-ring {
+  width:90px;height:90px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--ai-light));
+  display:flex;align-items:center;justify-content:center;
+  font-size:44px;margin:0 auto 16px;
+  box-shadow:0 0 0 4px rgba(255,255,255,.1),0 0 40px rgba(196,149,42,.3);
+  animation:pulse-ring 3s ease-in-out infinite;
+}
+@keyframes pulse-ring{0%,100%{box-shadow:0 0 0 4px rgba(255,255,255,.1),0 0 40px rgba(196,149,42,.3)}50%{box-shadow:0 0 0 8px rgba(255,255,255,.08),0 0 60px rgba(196,149,42,.5)}}
+
+.home-greeting{font-family:'Fraunces',serif;font-size:clamp(28px,6vw,52px);font-weight:900;color:#fff;text-align:center;line-height:1;margin-bottom:8px}
+.home-greeting span{color:var(--gold-light);font-style:italic}
+.home-date{text-align:center;color:rgba(255,255,255,.5);font-size:13px;letter-spacing:.1em;margin-bottom:32px}
+
+/* XP Bar */
+.xp-section{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:20px 24px;margin-bottom:24px}
+.xp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.xp-label{font-size:11px;letter-spacing:.2em;color:var(--gold-light);text-transform:uppercase;font-weight:600}
+.xp-val{font-family:'Fraunces',serif;font-size:22px;color:var(--gold-light)}
+.xp-bar-bg{height:10px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden}
+.xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:5px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.xp-badges{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.badge{font-size:20px;background:rgba(255,255,255,.08);border-radius:8px;padding:6px 10px;border:1px solid rgba(255,255,255,.1);transition:transform .2s}
+.badge:hover{transform:scale(1.15)}
+.badge.locked{filter:grayscale(1) opacity(.3)}
+
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:16px;text-align:center}
+.stat-card .num{font-family:'Fraunces',serif;font-size:28px;font-weight:700;line-height:1}
+.stat-card .lbl{font-size:10px;letter-spacing:.15em;color:rgba(255,255,255,.45);text-transform:uppercase;margin-top:4px}
+.stat-card.gold .num{color:var(--gold-light)}
+.stat-card.purple .num{color:var(--ai-light)}
+.stat-card.green .num{color:#6BE88A}
+.stat-card.sky .num{color:#7DCFEA}
+
+/* Today card */
+.today-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:var(--r);padding:24px;margin-bottom:20px}
+.today-title{font-size:11px;letter-spacing:.25em;color:var(--gold);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.today-mission{font-family:'Fraunces',serif;font-size:20px;color:#fff;margin-bottom:8px}
+.today-desc{font-size:13px;color:rgba(255,255,255,.6);line-height:1.6;margin-bottom:16px}
+.today-time{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--gold);background:rgba(196,149,42,.15);padding:4px 12px;border-radius:20px}
+
+/* Nav buttons */
+.nav-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nav-btn{display:flex;flex-direction:column;align-items:flex-start;padding:20px;border-radius:var(--r);border:none;cursor:pointer;transition:all .25s;text-align:left}
+.nav-btn .nb-icon{font-size:28px;margin-bottom:10px}
+.nav-btn .nb-title{font-family:'Fraunces',serif;font-size:16px;font-weight:700;margin-bottom:4px}
+.nav-btn .nb-desc{font-size:11px;opacity:.75;line-height:1.4}
+.nav-btn.arch{background:var(--blueprint);color:#fff}
+.nav-btn.arch:hover{background:#245477;transform:translateY(-3px);box-shadow:0 12px 32px rgba(29,61,95,.5)}
+.nav-btn.ai-btn{background:var(--ai);color:#fff}
+.nav-btn.ai-btn:hover{background:#7B4FB0;transform:translateY(-3px);box-shadow:0 12px 32px rgba(107,63,160,.5)}
+.nav-btn.projects{background:var(--terracotta);color:#fff}
+.nav-btn.projects:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(192,92,58,.4)}
+.nav-btn.progress{background:var(--sage);color:#fff}
+.nav-btn.progress:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(92,122,90,.4)}
+
+/* ══════════════════════════════
+   TOP NAV (all views except home)
+══════════════════════════════ */
+.topnav{display:flex;align-items:center;gap:12px;padding:16px 24px;background:var(--warm);border-bottom:1px solid rgba(0,0,0,.08);position:sticky;top:0;z-index:100}
+.back-btn{background:none;border:1px solid rgba(0,0,0,.15);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:13px;color:var(--ink);display:flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;transition:all .2s}
+.back-btn:hover{background:var(--ink);color:#fff}
+.topnav-title{font-family:'Fraunces',serif;font-size:18px;font-weight:700;flex:1}
+.topnav-xp{font-size:12px;color:var(--gold);font-weight:600;background:rgba(196,149,42,.1);padding:4px 12px;border-radius:20px}
+
+/* ══════════════════════════════
+   ARCHITECTURE VIEW
+══════════════════════════════ */
+.view-inner{max-width:820px;margin:0 auto;padding:28px 20px}
+
+.module-strip{display:flex;gap:10px;margin-bottom:28px;overflow-x:auto;padding-bottom:8px}
+.mod-chip{padding:8px 16px;border-radius:20px;border:2px solid transparent;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;transition:all .2s}
+.mod-chip.active{background:var(--blueprint);color:#fff;border-color:var(--blueprint)}
+.mod-chip:not(.active){background:var(--warm);border-color:rgba(0,0,0,.1);color:var(--ink)}
+.mod-chip:not(.active):hover{border-color:var(--blueprint)}
+
+.exercise-card{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;overflow:hidden;margin-bottom:20px;transition:box-shadow .2s}
+.exercise-card:hover{box-shadow:0 8px 28px rgba(0,0,0,.1)}
+.exc-header{padding:18px 22px 14px;display:flex;align-items:flex-start;gap:14px}
+.exc-icon{font-size:32px;flex-shrink:0;margin-top:2px}
+.exc-meta{}
+.exc-type{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;margin-bottom:4px}
+.exc-type.arch-type{color:var(--blueprint)}
+.exc-type.ai-type{color:var(--ai)}
+.exc-type.mixed-type{color:var(--terracotta)}
+.exc-title{font-family:'Fraunces',serif;font-size:17px;font-weight:700;line-height:1.2;margin-bottom:4px}
+.exc-time{font-size:11px;color:#888;display:flex;align-items:center;gap:4px}
+.exc-body{padding:0 22px 20px}
+.exc-desc{font-size:14px;color:#4A4440;line-height:1.7;margin-bottom:16px}
+
+/* Exercise types */
+.quiz-block{background:var(--warm);border-radius:12px;padding:18px}
+.quiz-q{font-size:14px;font-weight:600;margin-bottom:14px;line-height:1.5}
+.quiz-opts{display:flex;flex-direction:column;gap:8px}
+.quiz-opt{padding:11px 16px;border-radius:8px;border:2px solid rgba(0,0,0,.08);cursor:pointer;font-size:13px;transition:all .2s;background:#fff;text-align:left;font-family:'DM Sans',sans-serif}
+.quiz-opt:hover{border-color:var(--blueprint);background:rgba(29,61,95,.04)}
+.quiz-opt.correct{border-color:var(--success);background:rgba(76,175,80,.08);color:#2E7D32}
+.quiz-opt.wrong{border-color:var(--terracotta);background:rgba(192,92,58,.08);color:#8B3A20}
+.quiz-feedback{margin-top:14px;padding:12px 16px;border-radius:8px;font-size:13px;line-height:1.6;display:none}
+.quiz-feedback.show{display:block}
+.quiz-feedback.ok{background:rgba(76,175,80,.1);color:#2E7D32;border-left:3px solid var(--success)}
+.quiz-feedback.ko{background:rgba(192,92,58,.1);color:#8B3A20;border-left:3px solid var(--terracotta)}
+
+.observe-block{background:var(--warm);border-radius:12px;padding:18px;margin-bottom:14px}
+.observe-img{width:100%;border-radius:8px;background:linear-gradient(135deg,#1D3D5F,#0D1E30);min-height:160px;display:flex;align-items:center;justify-content:center;font-size:60px;margin-bottom:14px}
+.observe-points{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.obs-point{background:#fff;border-radius:8px;padding:10px 14px;border-left:3px solid var(--gold)}
+.obs-point strong{font-size:12px;color:var(--blueprint);display:block;margin-bottom:2px}
+.obs-point span{font-size:11.5px;color:#6A605A;line-height:1.4}
+
+.challenge-block{background:linear-gradient(135deg,var(--blueprint),#0D1E30);border-radius:12px;padding:20px;color:#fff;margin-bottom:14px}
+.chal-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.chal-num{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.chal-text{font-size:13px;color:rgba(255,255,255,.85);line-height:1.5}
+
+.ai-challenge{background:linear-gradient(135deg,#3D1A6B,#1A0B2E);border-radius:12px;padding:20px;color:#fff;margin-bottom:14px}
+.ai-badge-small{display:inline-flex;align-items:center;gap:5px;background:rgba(169,127,212,.2);border:1px solid rgba(169,127,212,.4);padding:3px 10px;border-radius:20px;font-size:10px;color:var(--ai-light);letter-spacing:.15em;margin-bottom:12px}
+.prompt-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:14px;font-family:'Space Mono',monospace;font-size:12px;color:#C8A8F0;line-height:1.6;margin:12px 0}
+
+.complete-btn{width:100%;padding:14px;border-radius:10px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:8px}
+.complete-btn.arch-complete{background:var(--blueprint);color:#fff}
+.complete-btn.arch-complete:hover{background:#245477;transform:translateY(-2px)}
+.complete-btn.ai-complete{background:var(--ai);color:#fff}
+.complete-btn.ai-complete:hover{background:#7B4FB0;transform:translateY(-2px)}
+.complete-btn:disabled{opacity:.5;cursor:default;transform:none}
+
+/* ══════════════════════════════
+   PROGRESS VIEW
+══════════════════════════════ */
+.prog-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px}
+.prog-card{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:22px}
+.prog-card-title{font-family:'Fraunces',serif;font-size:15px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+
+.skill-row{margin-bottom:14px}
+.skill-row-top{display:flex;justify-content:space-between;margin-bottom:6px}
+.skill-name{font-size:12px;font-weight:600;color:var(--ink)}
+.skill-pct{font-size:11px;color:#888}
+.skill-bar{height:7px;background:rgba(0,0,0,.07);border-radius:4px;overflow:hidden}
+.skill-fill{height:100%;border-radius:4px;transition:width 1.5s cubic-bezier(.4,0,.2,1)}
+.skill-fill.arch-fill{background:linear-gradient(90deg,var(--blueprint),var(--sky))}
+.skill-fill.ai-fill{background:linear-gradient(90deg,var(--ai),var(--ai-light))}
+
+.streak-display{text-align:center;padding:20px 0}
+.streak-num{font-family:'Fraunces',serif;font-size:64px;font-weight:900;color:var(--gold);line-height:1}
+.streak-label{font-size:12px;color:#888;letter-spacing:.1em;margin-top:4px}
+.streak-fire{font-size:36px}
+
+.activity-log{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:22px;margin-bottom:20px}
+.log-title{font-family:'Fraunces',serif;font-size:15px;font-weight:700;margin-bottom:16px}
+.log-item{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.05)}
+.log-item:last-child{border-bottom:none}
+.log-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.log-dot.arch{background:var(--blueprint)}
+.log-dot.ai{background:var(--ai)}
+.log-dot.mixed{background:var(--terracotta)}
+.log-text{flex:1;font-size:13px;color:var(--ink);line-height:1.4}
+.log-xp{font-size:12px;font-weight:600;color:var(--gold)}
+
+/* level map */
+.level-map{display:flex;flex-direction:column;gap:0;padding:20px 0}
+.level-node{display:flex;gap:16px;align-items:flex-start;position:relative}
+.level-node::before{content:'';position:absolute;left:19px;top:40px;bottom:-20px;width:2px;background:linear-gradient(to bottom,var(--gold),transparent)}
+.level-node:last-child::before{display:none}
+.node-circle{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;border:2px solid transparent;transition:all .3s}
+.node-circle.done{background:var(--gold);border-color:var(--gold)}
+.node-circle.current{background:var(--blueprint);border-color:var(--gold);box-shadow:0 0 16px rgba(196,149,42,.4)}
+.node-circle.locked{background:rgba(0,0,0,.07);border-color:rgba(0,0,0,.1)}
+.node-info{flex:1;padding:8px 0}
+.node-title{font-weight:600;font-size:14px;margin-bottom:2px}
+.node-sub{font-size:12px;color:#888;line-height:1.4}
+.node-status{font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;margin-top:4px}
+.node-status.done-s{color:var(--gold)}
+.node-status.current-s{color:var(--blueprint)}
+.node-status.locked-s{color:#aaa}
+
+/* ══════════════════════════════
+   PROJECTS VIEW
+══════════════════════════════ */
+.project-list{display:flex;flex-direction:column;gap:16px}
+.proj-card{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;overflow:hidden;transition:box-shadow .2s}
+.proj-card:hover{box-shadow:0 8px 28px rgba(0,0,0,.1)}
+.proj-banner{height:80px;display:flex;align-items:center;justify-content:center;font-size:44px;position:relative}
+.proj-banner.arch-banner{background:linear-gradient(135deg,var(--blueprint),#0D1E30)}
+.proj-banner.ai-banner{background:linear-gradient(135deg,var(--ai),#1A0B2E)}
+.proj-banner.mixed-banner{background:linear-gradient(135deg,var(--terracotta),var(--ai))}
+.proj-body{padding:18px 20px}
+.proj-status-chip{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+.chip-active{background:rgba(76,175,80,.1);color:#2E7D32}
+.chip-coming{background:rgba(29,61,95,.1);color:var(--blueprint)}
+.chip-done{background:rgba(196,149,42,.1);color:var(--gold)}
+.proj-title{font-family:'Fraunces',serif;font-size:18px;font-weight:700;margin-bottom:6px}
+.proj-desc{font-size:13px;color:#6A605A;line-height:1.6;margin-bottom:14px}
+.proj-progress{margin-bottom:14px}
+.proj-prog-label{display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px;color:#888}
+.proj-prog-bar{height:6px;background:rgba(0,0,0,.07);border-radius:3px;overflow:hidden}
+.proj-prog-fill{height:100%;border-radius:3px;transition:width 1.2s ease}
+.arch-prog{background:var(--blueprint)}
+.ai-prog{background:var(--ai)}
+.mixed-prog{background:var(--terracotta)}
+.proj-tasks{display:flex;flex-direction:column;gap:6px}
+.proj-task{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink)}
+.task-check{width:18px;height:18px;border-radius:4px;border:2px solid rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .2s}
+.task-check.checked{background:var(--success);border-color:var(--success);color:#fff}
+
+/* ══════════════════════════════
+   TOAST
+══════════════════════════════ */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:14px 24px;border-radius:40px;font-size:14px;font-weight:500;z-index:9999;transition:transform .4s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap;max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast .t-xp{color:var(--gold-light);font-weight:700}
+
+/* ══════════════════════════════
+   CONFETTI
+══════════════════════════════ */
+.confetti-piece{position:fixed;width:10px;height:10px;pointer-events:none;z-index:9998;animation:confetti-fall linear forwards}
+@keyframes confetti-fall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+/* ══════════════════════════════
+   RESPONSIVE
+══════════════════════════════ */
+@media(max-width:600px){
+  .stats-row{grid-template-columns:1fr 1fr}
+  .nav-btns{grid-template-columns:1fr}
+  .prog-grid{grid-template-columns:1fr}
+  .observe-points{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════════════════════════
+  VIEW 1 : HOME
+════════════════════════════════════ -->
+<div id="home" class="view active">
+  <div class="home-grid"></div>
+  <div class="home-inner">
+    <div class="avatar-ring">👩‍🎨</div>
+    <h1 class="home-greeting">Bonjour, <span id="greeting-name">future architecte</span> !</h1>
+    <p class="home-date" id="home-date"></p>
+
+    <!-- XP -->
+    <div class="xp-section">
+      <div class="xp-top">
+        <span class="xp-label">⭐ Niveau <span id="level-num">1</span> — <span id="level-title">Apprentie</span></span>
+        <span class="xp-val"><span id="xp-cur">0</span> / <span id="xp-max">200</span> XP</span>
+      </div>
+      <div class="xp-bar-bg"><div class="xp-bar-fill" id="xp-bar" style="width:0%"></div></div>
+      <div class="xp-badges" id="badges-row"></div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card gold"><div class="num" id="stat-days">0</div><div class="lbl">🔥 Jours</div></div>
+      <div class="stat-card purple"><div class="num" id="stat-exercises">0</div><div class="lbl">✅ Exercices</div></div>
+      <div class="stat-card green"><div class="num" id="stat-projects">0</div><div class="lbl">🏗 Projets</div></div>
+      <div class="stat-card sky"><div class="num" id="stat-ai">0</div><div class="lbl">🤖 IA completes</div></div>
+    </div>
+
+    <!-- Today mission -->
+    <div class="today-card">
+      <div class="today-title">🎯 Mission du jour</div>
+      <div class="today-mission" id="today-mission">Chargement...</div>
+      <div class="today-desc" id="today-desc"></div>
+      <span class="today-time">⏱ <span id="today-time">35 min</span></span>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-btns">
+      <button class="nav-btn arch" onclick="showView('architecture')">
+        <span class="nb-icon">🏛</span>
+        <span class="nb-title">Ateliers Architecture</span>
+        <span class="nb-desc">Dessins, observations, histoire, espaces</span>
+      </button>
+      <button class="nav-btn ai-btn" onclick="showView('ia')">
+        <span class="nb-icon">🤖</span>
+        <span class="nb-title">Ateliers IA</span>
+        <span class="nb-desc">Prompts, code Python, outils IA, éthique</span>
+      </button>
+      <button class="nav-btn projects" onclick="showView('projects')">
+        <span class="nb-icon">🏗</span>
+        <span class="nb-title">Mes Projets</span>
+        <span class="nb-desc">Grands projets créatifs annuels</span>
+      </button>
+      <button class="nav-btn progress" onclick="showView('progress')">
+        <span class="nb-icon">📈</span>
+        <span class="nb-title">Ma Progression</span>
+        <span class="nb-desc">Niveaux, compétences, journal</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  VIEW 2 : ARCHITECTURE
+════════════════════════════════════ -->
+<div id="architecture" class="view">
+  <div class="topnav">
+    <button class="back-btn" onclick="showView('home')">← Accueil</button>
+    <span class="topnav-title">🏛 Ateliers Architecture</span>
+    <span class="topnav-xp" id="xp-topnav">0 XP</span>
+  </div>
+  <div class="view-inner">
+
+    <!-- Module chips -->
+    <div class="module-strip">
+      <div class="mod-chip active" onclick="filterExercises('all', this)">Tous</div>
+      <div class="mod-chip" onclick="filterExercises('observe', this)">👁 Observer</div>
+      <div class="mod-chip" onclick="filterExercises('quiz', this)">🧠 Quiz</div>
+      <div class="mod-chip" onclick="filterExercises('defi', this)">✏️ Défis dessin</div>
+      <div class="mod-chip" onclick="filterExercises('histoire', this)">📚 Histoire</div>
+    </div>
+
+    <!-- EXERCISE CARDS -->
+    <div id="arch-exercises">
+
+      <!-- EX 1 : Observer une façade -->
+      <div class="exercise-card" data-cat="observe" data-xp="30">
+        <div class="exc-header">
+          <span class="exc-icon">🔍</span>
+          <div class="exc-meta">
+            <div class="exc-type arch-type">👁 Atelier Observation — 15 min</div>
+            <div class="exc-title">Lis une façade comme un architecte</div>
+            <div class="exc-time">⏱ 15 min &nbsp;|&nbsp; +30 XP</div>
+          </div>
+        </div>
+        <div class="exc-body">
+          <p class="exc-desc">Regarde cette façade imaginée. Comme une vraie architecte, tu vas apprendre à "lire" un bâtiment en observant ses indices visuels.</p>
+          <div class="observe-block">
+            <div class="observe-img">🏛</div>
+            <div class="observe-points">
+              <div class="obs-point"><strong>Symétrie</strong><span>Le bâtiment est-il identique de chaque côté ? C'est la symétrie axiale, très utilisée dans l'architecture classique.</span></div>
+              <div class="obs-point"><strong>Rythme</strong><span>Les fenêtres se répètent régulièrement. Ce rythme crée une harmonie visuelle, comme la musique.</span></div>
+              <div class="obs-point"><strong>Hiérarchie</strong><span>Le rez-de-chaussée est plus haut → c'est l'entrée, la partie "noble". Les étages se ressemblent.</span></div>
+              <div class="obs-point"><strong>Matière</strong><span>Pierre en bas (résistance, prestige), enduit en haut (légèreté). Les matériaux racontent une histoire.</span></div>
+            </div>
+          </div>
+          <div class="quiz-block" style="margin-top:12px">
+            <div class="quiz-q">Maintenant teste-toi ! Qu'est-ce qui crée une "musique visuelle" sur une façade ?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="answer(this, false, 'a1')">La couleur des murs</button>
+              <button class="quiz-opt" onclick="answer(this, true, 'a1')">La répétition régulière des fenêtres</button>
+              <button class="quiz-opt" onclick="answer(this, false, 'a1')">La hauteur du bâtiment</button>
+            </div>
+            <div class="quiz-feedback ok" id="fb-a1">🎉 Bravo ! Le <b>rythme</b> est créé par la répétition des éléments. C'est exactement comme une mélodie en musique — régulière, prévisible, rassurante.</div>
+            <div class="quiz-feedback ko" id="fb-a1-ko">😊 Pas tout à fait ! C'est la <b>répétition des fenêtres</b> qui crée le rythme. Repense à une mélodie musicale : elle se répète aussi !</div>
+          </div>
+          <button class="complete-btn arch-complete" onclick="completeExercise(this, 30, 'Façade lue comme une architecte !')">✓ Atelier complété — +30 XP</button>
+        </div>
+      </div>
+
+      <!-- EX 2 : Quiz Histoire -->
+      <div class="exercise-card" data-cat="quiz" data-xp="25">
+        <div class="exc-header">
+          <span class="exc-icon">🏟</span>
+          <div class="exc-meta">
+            <div class="exc-type arch-type">📚 Quiz Histoire — 10 min</div>
+            <div class="exc-title">Les cathédrales gothiques : pourquoi si hautes ?</div>
+            <div class="exc-time">⏱ 10 min &nbsp;|&nbsp; +25 XP</div>
+          </div>
+        </div>
+        <div class="exc-body">
+          <p class="exc-desc">Au Moyen Âge, les cathédrales voulaient "toucher le ciel". Pour monter si haut sans que les murs s'effondrent, les architectes ont inventé une solution géniale…</p>
+          <div class="observe-block">
+            <div style="background:var(--warm);border-radius:12px;padding:16px;margin-bottom:14px">
+              <p style="font-size:13.5px;line-height:1.7;color:#4A4440">
+                🔑 <b>L'arc-boutant</b> : c'est un arc extérieur qui soutient les murs de la cathédrale de l'extérieur. Grâce à lui, les murs peuvent être percés d'immenses vitraux colorés — car c'est l'arc-boutant qui reprend la poussée du toit. <b>Un génie architectural !</b><br><br>
+                Sans cette invention, les murs devaient être épais et aveugles (comme dans les châteaux romans). Avec elle, la cathédrale devient lumière.
+              </p>
+            </div>
+          </div>
+          <div class="quiz-block">
+            <div class="quiz-q">À quoi sert un arc-boutant ?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="answer(this, false, 'a2')">Décorer l'extérieur de la cathédrale</button>
+              <button class="quiz-opt" onclick="answer(this, false, 'a2')">Servir d'escalier pour les ouvriers</button>
+              <button class="quiz-opt" onclick="answer(this, true, 'a2')">Soutenir les murs de l'extérieur pour permettre les grands vitraux</button>
+            </div>
+            <div class="quiz-feedback ok" id="fb-a2">🎉 Parfait ! L'arc-boutant est une <b>révolution structurelle</b>. Il permet à la lumière d'entrer massivement — et la lumière, au Moyen Âge, c'était Dieu. Architecture et religion ne faisaient qu'un !</div>
+            <div class="quiz-feedback ko" id="fb-a2-ko">😊 Non, l'arc-boutant est une structure <b>porteuse</b>. Il prend en charge la poussée du toit pour libérer les murs, permettant d'y percer de grands vitraux lumineux.</div>
+          </div>
+          <button class="complete-btn arch-complete" onclick="completeExercise(this, 25, 'Histoire des cathédrales maîtrisée !')">✓ Atelier complété — +25 XP</button>
+        </div>
+      </div>
+
+      <!-- EX 3 : Défi dessin -->
+      <div class="exercise-card" data-cat="defi" data-xp="40">
+        <div class="exc-header">
+          <span class="exc-icon">✏️</span>
+          <div class="exc-meta">
+            <div class="exc-type arch-type">✏️ Défi Dessin — 20 min</div>
+            <div class="exc-title">Dessine ta maison idéale — 3 règles, 20 min</div>
+            <div class="exc-time">⏱ 20 min &nbsp;|&nbsp; +40 XP</div>
+          </div>
+        </div>
+        <div class="exc-body">
+          <p class="exc-desc">Prends une feuille blanche et un crayon. Tu as 20 minutes pour dessiner la maison de tes rêves — mais en respectant 3 contraintes créatives !</p>
+          <div class="challenge-block">
+            <div class="chal-step">
+              <div class="chal-num">1</div>
+              <div class="chal-text"><b>La maison doit avoir au moins 2 niveaux</b> — pense à dessiner la vue de face (élévation), comme un architecte.</div>
+            </div>
+            <div class="chal-step">
+              <div class="chal-num">2</div>
+              <div class="chal-text"><b>Elle doit avoir un élément surprenant</b> — une terrasse suspendue, une tour, un toit végétalisé, un pont intérieur... sois inventive !</div>
+            </div>
+            <div class="chal-step">
+              <div class="chal-num">3</div>
+              <div class="chal-text"><b>Indique 3 matériaux</b> sur ton dessin avec des petites flèches et des étiquettes (ex : "bois", "verre", "brique").</div>
+            </div>
+          </div>
+          <div style="background:var(--warm);border-radius:10px;padding:14px;margin-bottom:14px">
+            <p style="font-size:13px;color:#5A5050;line-height:1.6">💡 <b>Astuce pro :</b> Commence par les grandes masses (rectangle, triangle du toit), puis affine les détails. Les fenêtres en dernier ! Les architectes appellent ça "aller du général au particulier".</p>
+          </div>
+          <button class="complete-btn arch-complete" onclick="completeExercise(this, 40, 'Défi dessin relevé ! Belle créativité !')">✓ Dessin terminé — +40 XP</button>
+        </div>
+      </div>
+
+      <!-- EX 4 : Échelle et proportions -->
+      <div class="exercise-card" data-cat="quiz" data-xp="30">
+        <div class="exc-header">
+          <span class="exc-icon">📏</span>
+          <div class="exc-meta">
+            <div class="exc-type arch-type">🔢 Maths Architecture — 15 min</div>
+            <div class="exc-title">L'échelle : penser grand sur une petite feuille</div>
+            <div class="exc-time">⏱ 15 min &nbsp;|&nbsp; +30 XP</div>
+          </div>
+        </div>
+        <div class="exc-body">
+          <p class="exc-desc">Un plan d'architecte représente un bâtiment réel sur une feuille. L'échelle permet de tout réduire proportionnellement. Maîtrisons ça !</p>
+          <div style="background:var(--warm);border-radius:12px;padding:16px;margin-bottom:14px">
+            <p style="font-size:13.5px;line-height:1.8;color:#4A4440">
+              📐 <b>Exemple :</b> Échelle 1/100 = 1 cm sur le plan = 100 cm = <b>1 mètre</b> en réalité.<br>
+              Échelle 1/50 = 1 cm sur le plan = 50 cm = <b>0,5 mètre</b> en réalité.<br><br>
+              Ta chambre fait 3m × 4m. À l'échelle 1/50, elle mesure <b>6 cm × 8 cm</b> sur ton plan. Facile !
+            </p>
+          </div>
+          <div class="quiz-block">
+            <div class="quiz-q">À l'échelle 1/100, une pièce de 5 mètres de long mesure combien sur le plan ?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="answer(this, false, 'a3')">50 cm</button>
+              <button class="quiz-opt" onclick="answer(this, true, 'a3')">5 cm</button>
+              <button class="quiz-opt" onclick="answer(this, false, 'a3')">0,5 cm</button>
+            </div>
+            <div class="quiz-feedback ok" id="fb-a3">🎉 Exact ! 5 m ÷ 100 = <b>0,05 m = 5 cm</b>. Tu penses déjà en architecte ! Maintenant essaie chez toi : mesure une pièce et dessine-la à l'échelle 1/100.</div>
+            <div class="quiz-feedback ko" id="fb-a3-ko">😊 Réessaie ! 5 mètres à l'échelle 1/100 : on divise par 100. 5 m ÷ 100 = 0,05 m = <b>5 cm</b>. Simple non ?</div>
+          </div>
+          <button class="complete-btn arch-complete" onclick="completeExercise(this, 30, 'Échelles architecturales comprises !')">✓ Atelier complété — +30 XP</button>
+        </div>
+      </div>
+
+      <!-- EX 5 : Lumière -->
+      <div class="exercise-card" data-cat="observe" data-xp="35">
+        <div class="exc-header">
+          <span class="exc-icon">☀️</span>
+          <div class="exc-meta">
+            <div class="exc-type arch-type">💡 Lumière & Espace — 15 min</div>
+            <div class="exc-title">Comment la lumière transforme un espace</div>
+            <div class="exc-time">⏱ 15 min &nbsp;|&nbsp; +35 XP</div>
+          </div>
+        </div>
+        <div class="exc-body">
+          <p class="exc-desc">La lumière est l'outil secret de tout grand architecte. Tadao Ando et Le Corbusier ont construit des chefs-d'œuvre en jouant uniquement avec elle.</p>
+          <div style="background:var(--warm);border-radius:12px;padding:16px;margin-bottom:14px">
+            <p style="font-size:13.5px;line-height:1.8;color:#4A4440">
+              ☀️ <b>Expérience à faire maintenant :</b><br>
+              1. Va dans une pièce de ta maison et observe comment la lumière entre.<br>
+              2. À quelle heure est-elle la plus belle ? Le matin ou l'après-midi ?<br>
+              3. Que se passe-t-il si tu fermes à moitié les volets ?<br>
+              4. Un architecte choisit l'<b>orientation</b> de ses fenêtres en fonction du soleil !
+            </p>
+          </div>
+          <div class="quiz-block">
+            <div class="quiz-q">Pourquoi les architectes orientent-ils souvent les salons vers le sud ou l'ouest ?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="answer(this, false, 'a4')">Pour que la pièce soit plus grande visuellement</button>
+              <button class="quiz-opt" onclick="answer(this, true, 'a4')">Pour profiter de la lumière naturelle en journée et en soirée</button>
+              <button class="quiz-opt" onclick="answer(this, false, 'a4')">Pour une meilleure isolation thermique</button>
+            </div>
+            <div class="quiz-feedback ok" id="fb-a4">🌟 Parfait ! Le sud = soleil toute la journée. L'ouest = beau coucher de soleil le soir. Un salon orienté à l'ouest capte la lumière chaude de fin de journée — exactement quand on y est le plus !</div>
+            <div class="quiz-feedback ko" id="fb-a4-ko">😊 L'orientation concerne la <b>lumière naturelle</b> ! Le sud reçoit le soleil en journée, l'ouest en soirée. L'architecte "programme" la lumière dans ses plans.</div>
+          </div>
+          <button class="complete-btn arch-complete" onclick="completeExercise(this, 35, 'La lumière architecturale maîtrisée !')">✓ Atelier complété — +35 XP</button>
+        </div>
+      </div>
+
+    </div><!-- /arch-exercises -->
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  VIEW 3 : IA
+════════════════════════════════════ -->
+<div id="ia" class="view">
+  <div class="topnav">
+    <button class="back-btn" onclick="showView('home')">← Accueil</button>
+    <span class="topnav-title">🤖 Ateliers IA</span>
+    <span class="topnav-xp" id="xp-topnav2">0 XP</span>
+  </div>
+  <div class="view-inner">
+
+    <div class="module-strip">
+      <div class="mod-chip active" onclick="filterIA('all', this)">Tous</div>
+      <div class="mod-chip" onclick="filterIA('prompt', this)">💬 Prompts</div>
+      <div class="mod-chip" onclick="filterIA('code', this)">🐍 Python</div>
+      <div class="mod-chip" onclick="filterIA('comprendre', this)">🧠 Comprendre</div>
+      <div class="mod-chip" onclick="filterIA('ethique', this)">⚖️ Éthique</div>
+    </div>
+
+    <div id="ia-exercises">
+
+      <!-- IA EX 1 : Prompt architecture -->
+      <div class="exercise-card" data-ia-cat="prompt" data-xp="35">
+        <div class="exc-header">
+          <span class="exc-icon">💬</span>
+          <div class="exc-meta">
+            <div class="exc-type ai-type">✦ Prompt Engineering — 15 min</div>
+            <div class="exc-title">Écrire un prompt qui génère la maison parfaite</div>
+            <div class="exc-time">⏱ 15 min &nbsp;|&nbsp; +35 XP</div>
+          </div>
+        </div>
+        <div class="exc-body">
+          <p class="exc-desc">Un "prompt" c'est le texte que tu donnes à une IA pour lui dire quoi créer. Plus ton prompt est précis et riche, plus le résultat sera proche de ta vision !</p>
+          <div class="ai-challenge">
+            <div class="ai-badge-small">✦ EXERCICE PRATIQUE</div>
+            <p style="font-size:13px;color:rgba(255,255,255,.8);line-height:1.7;margin-bottom:12px">Compare ces deux prompts. Lequel donnera le meilleur résultat ?</p>
+            <div class="prompt-box">Prompt A : "dessine une maison"</div>
+            <div class="prompt-box">Prompt B : "maison contemporaine sur une falaise, grandes baies vitrées face à la mer, matériaux béton brut et bois sombre, lumière dorée du coucher de soleil, style minimaliste japonais, vue en perspective depuis la plage"</div>
+            <p style="font-size:12px;color:rgba(255,255,255,.6);margin-top:8px">✦ Le prompt B donne des indications sur : le style, le lieu, les matériaux, l'ambiance lumineuse, l'angle de vue.</p>
+          </div>
+          <div style="background:var(--warm);border-radius:12px;padding:16px;margin-bottom:14px">
+            <p style="font-size:13.5px;font-weight:600;margin-bottom:8px;color:var(--ink)">🎯 Ton défi :</p>
+            <p style="font-size:13px;color:#5A5050;line-height:1.7">Écris ton propre prompt pour générer une image de <b>ton école idéale</b>. Inclus : le style architectural, les matériaux, l'ambiance, l'heure de la journée, la végétation.<br><br>Puis teste-le sur <b>Canva AI</b> ou <b>Adobe Firefly</b> (gratuits) et observe le résultat !</p>
+          </div>
+          <button class="complete-btn ai-complete" onclick="completeExercise(this, 35, 'Premier prompt architectural maîtrisé ✦')">✦ Atelier complété — +35 XP</button>
+        </div>
+      </div>
+
+      <!-- IA EX 2 : Python calcul surface -->
+      <div class="exercise-card" data-ia-cat="code" data-xp="45">
+        <div class="exc-header">
+          <span class="exc-icon">🐍</span>
+          <div class="exc-meta">
+            <div class="exc-type ai-type">🐍 Python débutant — 20 min</div>
+            <div class="exc-title">Ton premier programme : calculer une surface</div>
+            <div class="exc-time">⏱ 20 min &nbsp;|&nbsp; +45 XP</div>
+          </div>
+        </div>
+        <div class="exc-body">
+          <p class="exc-desc">Python est le langage de programmation le plus utilisé par les data scientists et de plus en plus par les architectes. Voici ton premier programme utile !</p>
+          <div class="ai-challenge">
+            <div class="ai-badge-small">✦ CODE À COMPRENDRE</div>
+            <div class="prompt-box"># Mon calculateur de surfaces - Version 1.0
+# Par : ton prénom + architecte en herbe 🏛
+
+longueur = 4.5   # en mètres
+largeur = 3.2    # en mètres
+
+surface = longueur * largeur
+print("Surface de la pièce :", surface, "m²")
+
+# Calcul du périmètre (pour savoir la longueur des murs)
+perimetre = 2 * (longueur + largeur)
+print("Périmètre :", perimetre, "mètres")
+print("Longueur de peinture nécessaire si murs de 2.5m :", perimetre * 2.5, "m²")</div>
+            <p style="font-size:12px;color:rgba(255,255,255,.6);margin-top:8px">✦ Copie ce code sur <b>replit.com</b> (gratuit, pas d'installation) et clique sur Run !</p>
+          </div>
+          <div style="background:var(--warm);border-radius:12px;padding:16px;margin-bottom:14px">
+            <p style="font-size:13.5px;font-weight:600;margin-bottom:8px">🎯 Défi bonus :</p>
+            <p style="font-size:13px;color:#5A5050;line-height:1.7">Modifie les valeurs de ta vraie chambre et ajoute une variable <code style="background:#eee;padding:1px 6px;border-radius:3px">hauteur</code> pour calculer le <b>volume</b> en m³. La formule : longueur × largeur × hauteur !</p>
+          </div>
+          <button class="complete-btn ai-complete" onclick="completeExercise(this, 45, 'Premier code Python exécuté ! Développeuse !')">✦ Atelier complété — +45 XP</button>
+        </div>
+      </div>
+
+      <!-- IA EX 3 : Comment l'IA apprend -->
+      <div class="exercise-card" data-ia-cat="comprendre" data-xp="30">
+        <div class="exc-header">
+          <span class="exc-icon">🧠</span>
+          <div class="exc-meta">
+            <div class="exc-type ai-type">🧠 Comprendre l'IA — 15 min</div>
+            <div class="exc-title">Comment l'IA "voit" une image ?</div>
+            <div class="exc-time">⏱ 15 min &nbsp;|&nbsp; +30 XP</div>
+          </div>
+        </div>
+        <div class="exc-body">
+          <p class="exc-desc">Quand une IA "regarde" une photo de bâtiment, elle ne voit pas ce que toi tu vois. Elle voit des milliers de chiffres. Comprends comment !</p>
+          <div style="background:var(--warm);border-radius:12px;padding:16px;margin-bottom:14px">
+            <p style="font-size:13.5px;line-height:1.8;color:#4A4440">
+              🖼 <b>Une image = une grille de pixels.</b><br>
+              Chaque pixel = 3 chiffres (rouge, vert, bleu de 0 à 255).<br>
+              Une photo de 1000×1000 px = <b>3 millions de chiffres !</b><br><br>
+              L'IA a "regardé" des millions de photos de bâtiments avec leur description. Elle a appris quels groupes de chiffres correspondent à "porte", "fenêtre", "toit".<br><br>
+              C'est pour ça que quand tu écris "maison avec toit en triangle", l'IA sait dessiner un triangle en haut !
+            </p>
+          </div>
+          <div class="quiz-block">
+            <div class="quiz-q">Pourquoi l'IA génère-t-elle parfois des mains avec 6 doigts ?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="answer(this, false, 'a5')">Parce qu'elle n'est pas intelligente</button>
+              <button class="quiz-opt" onclick="answer(this, false, 'a5')">Parce que c'est un bug informatique</button>
+              <button class="quiz-opt" onclick="answer(this, true, 'a5')">Parce qu'elle a vu peu de mains claires dans ses données d'entraînement</button>
+            </div>
+            <div class="quiz-feedback ok" id="fb-a5">🎉 Excellent raisonnement ! Les mains sont complexes et souvent floues ou cachées dans les photos. L'IA n'a pas assez appris ce détail précis. C'est une vraie <b>limite des données d'entraînement</b>.</div>
+            <div class="quiz-feedback ko" id="fb-a5-ko">😊 C'est une question de <b>données</b> ! Les mains sont difficiles à voir clairement dans les photos. L'IA a donc mal appris à les représenter. Pas un bug, une limite d'apprentissage !</div>
+          </div>
+          <button class="complete-btn ai-complete" onclick="completeExercise(this, 30, 'Fonctionnement de l\'IA compris !')">✦ Atelier complété — +30 XP</button>
+        </div>
+      </div>
+
+      <!-- IA EX 4 : Éthique -->
+      <div class="exercise-card" data-ia-cat="ethique" data-xp="40">
+        <div class="exc-header">
+          <span class="exc-icon">⚖️</span>
+          <div class="exc-meta">
+            <div class="exc-type mixed-type">⚖️ Éthique & Réflexion — 15 min</div>
+            <div class="exc-title">L'IA peut-elle être architecte à ta place ?</div>
+            <div class="exc-time">⏱ 15 min &nbsp;|&nbsp; +40 XP</div>
+          </div>
+        </div>
+        <div class="exc-body">
+          <p class="exc-desc">Une IA peut générer des plans de maison en quelques secondes. Est-ce que ça veut dire que les architectes n'ont plus de travail ? Réfléchissons ensemble.</p>
+          <div style="background:var(--warm);border-radius:12px;padding:16px;margin-bottom:14px">
+            <p style="font-size:13.5px;line-height:1.8;color:#4A4440">
+              🤖 <b>Ce que l'IA fait très bien :</b><br>
+              ✓ Générer 100 variantes de plans en 10 secondes<br>
+              ✓ Calculer l'énergie optimale d'un bâtiment<br>
+              ✓ Créer des images de rendu réalistes<br><br>
+              👩‍🎨 <b>Ce que seul un architecte fait :</b><br>
+              ✓ Comprendre les émotions et les besoins d'un client<br>
+              ✓ Créer un bâtiment qui <i>raconte quelque chose</i><br>
+              ✓ Assumer la responsabilité légale et éthique<br>
+              ✓ Innover vraiment (l'IA copie ce qu'elle a vu)
+            </p>
+          </div>
+          <div class="quiz-block">
+            <div class="quiz-q">Quel est le vrai rôle d'un architecte qui utilise l'IA ?</div>
+            <div class="quiz-opts">
+              <button class="quiz-opt" onclick="answer(this, false, 'a6')">Laisser l'IA tout faire et valider le résultat</button>
+              <button class="quiz-opt" onclick="answer(this, true, 'a6')">Guider l'IA avec sa vision et sa créativité pour aller plus loin</button>
+              <button class="quiz-opt" onclick="answer(this, false, 'a6')">Ignorer l'IA et travailler uniquement à la main</button>
+            </div>
+            <div class="quiz-feedback ok" id="fb-a6">🌟 Excellent ! L'architecte devient un <b>"chef d'orchestre"</b> : il guide, choisit, refuse, améliore. L'IA génère des options, l'architecte décide et crée du sens. C'est un duo, pas une substitution.</div>
+            <div class="quiz-feedback ko" id="fb-a6-ko">😊 L'architecte reste le <b>cerveau créatif</b> ! L'IA est un outil puissant mais qui n'a pas de vision, de valeurs, d'émotions. L'architecte guide et donne du sens au projet.</div>
+          </div>
+          <button class="complete-btn ai-complete" onclick="completeExercise(this, 40, 'Réflexion éthique complétée ! Bravo !')">✦ Atelier complété — +40 XP</button>
+        </div>
+      </div>
+
+      <!-- IA EX 5 : Teachable Machine -->
+      <div class="exercise-card" data-ia-cat="comprendre" data-xp="50">
+        <div class="exc-header">
+          <span class="exc-icon">🎓</span>
+          <div class="exc-meta">
+            <div class="exc-type ai-type">🤖 Entraîner un modèle — 20 min</div>
+            <div class="exc-title">Teachable Machine : tu crées ton propre modèle IA !</div>
+            <div class="exc-time">⏱ 20 min &nbsp;|&nbsp; +50 XP</div>
+          </div>
+        </div>
+        <div class="exc-body">
+          <p class="exc-desc">Teachable Machine est un outil gratuit de Google qui te permet d'entraîner une vraie IA sans écrire une seule ligne de code. C'est magique !</p>
+          <div class="ai-challenge">
+            <div class="ai-badge-small">✦ DÉFI CONCRET</div>
+            <div class="chal-step">
+              <div class="chal-num">1</div>
+              <div class="chal-text" style="color:rgba(255,255,255,.85)">Va sur <b>teachablemachine.withgoogle.com</b> et clique sur "Get Started"</div>
+            </div>
+            <div class="chal-step">
+              <div class="chal-num">2</div>
+              <div class="chal-text" style="color:rgba(255,255,255,.85)">Choisis <b>"Image Project"</b>. Crée 2 catégories : "Fenêtre" et "Porte"</div>
+            </div>
+            <div class="chal-step">
+              <div class="chal-num">3</div>
+              <div class="chal-text" style="color:rgba(255,255,255,.85)">Prends 10 photos de fenêtres et 10 photos de portes avec ta webcam</div>
+            </div>
+            <div class="chal-step">
+              <div class="chal-num">4</div>
+              <div class="chal-text" style="color:rgba(255,255,255,.85)">Clique sur <b>"Train Model"</b> et observe l'IA apprendre en direct !</div>
+            </div>
+            <div class="chal-step">
+              <div class="chal-num">5</div>
+              <div class="chal-text" style="color:rgba(255,255,255,.85)">Teste ton modèle : montre une fenêtre à la webcam. L'IA la reconnaît ?</div>
+            </div>
+          </div>
+          <button class="complete-btn ai-complete" onclick="completeExercise(this, 50, 'Tu as entraîné ton premier modèle IA ! Incroyable !')">✦ Atelier complété — +50 XP</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  VIEW 4 : PROJECTS
+════════════════════════════════════ -->
+<div id="projects" class="view">
+  <div class="topnav">
+    <button class="back-btn" onclick="showView('home')">← Accueil</button>
+    <span class="topnav-title">🏗 Mes Projets</span>
+    <span class="topnav-xp" id="xp-topnav3">0 XP</span>
+  </div>
+  <div class="view-inner">
+    <p style="font-size:14px;color:#6A605A;margin-bottom:20px;line-height:1.6">Les grands projets créatifs se font sur plusieurs semaines. Coche les étapes au fur et à mesure !</p>
+
+    <div class="project-list">
+
+      <!-- PROJECT 1 -->
+      <div class="proj-card">
+        <div class="proj-banner arch-banner">🏠</div>
+        <div class="proj-body">
+          <div class="proj-status-chip chip-active">🟢 En cours — Année 1</div>
+          <div class="proj-title">Ma Chambre Idéale à l'Échelle</div>
+          <div class="proj-desc">Dessine ta chambre de rêve sur papier millimétré à l'échelle 1/50e. Puis génère une version IA de cette même chambre avec un prompt détaillé.</div>
+          <div class="proj-progress">
+            <div class="proj-prog-label"><span>Progression</span><span id="proj1-pct">0%</span></div>
+            <div class="proj-prog-bar"><div class="proj-prog-fill arch-prog" id="proj1-bar" style="width:0%"></div></div>
+          </div>
+          <div class="proj-tasks" id="proj1-tasks">
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj1')">✓</div><span>Mesurer sa chambre réelle (longueur + largeur)</span></div>
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj1')">✓</div><span>Dessiner le plan à l'échelle 1/50 sur papier millimétré</span></div>
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj1')">✓</div><span>Ajouter les meubles à la bonne échelle (lit, bureau, armoire)</span></div>
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj1')">✓</div><span>Écrire un prompt détaillé pour la version IA</span></div>
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj1')">✓</div><span>Générer l'image sur Canva AI ou Adobe Firefly</span></div>
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj1')">✓</div><span>Comparer dessin à la main vs image IA — noter les différences</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECT 2 -->
+      <div class="proj-card">
+        <div class="proj-banner ai-banner">🌿</div>
+        <div class="proj-body">
+          <div class="proj-status-chip chip-coming">🔵 À venir — Année 1 T3</div>
+          <div class="proj-title">Carnet "Architecture + IA"</div>
+          <div class="proj-desc">Crée un carnet illustré qui mélange tes dessins à la main et des images générées par IA. Ajoute tes réflexions sur les différences entre les deux approches.</div>
+          <div class="proj-progress">
+            <div class="proj-prog-label"><span>Progression</span><span id="proj2-pct">0%</span></div>
+            <div class="proj-prog-bar"><div class="proj-prog-fill ai-prog" id="proj2-bar" style="width:0%"></div></div>
+          </div>
+          <div class="proj-tasks" id="proj2-tasks">
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj2')">✓</div><span>Visiter un bâtiment remarquable et le photographier</span></div>
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj2')">✓</div><span>Dessiner ce bâtiment à main levée (croquis d'observation)</span></div>
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj2')">✓</div><span>Générer une image IA du même bâtiment avec un prompt</span></div>
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj2')">✓</div><span>Écrire une page sur ce que l'IA a bien/mal capturé</span></div>
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj2')">✓</div><span>Faire de même pour 3 bâtiments différents</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECT 3 -->
+      <div class="proj-card">
+        <div class="proj-banner mixed-banner">🏫</div>
+        <div class="proj-body">
+          <div class="proj-status-chip chip-coming">🔵 À venir — Année 2</div>
+          <div class="proj-title">L'École Idéale — Triple Version</div>
+          <div class="proj-desc">Conçois une petite école idéale : plan dessiné à la main + modèle 3D Tinkercad + images IA + mini-script Python calculant les surfaces. Le projet complet d'une vraie architecte !</div>
+          <div class="proj-progress">
+            <div class="proj-prog-label"><span>Progression</span><span id="proj3-pct">0%</span></div>
+            <div class="proj-prog-bar"><div class="proj-prog-fill mixed-prog" id="proj3-bar" style="width:0%"></div></div>
+          </div>
+          <div class="proj-tasks" id="proj3-tasks">
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj3')">✓</div><span>Lister les espaces nécessaires (classes, cour, bibliothèque...)</span></div>
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj3')">✓</div><span>Dessiner le plan masse de l'école (vue de dessus)</span></div>
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj3')">✓</div><span>Modéliser en 3D sur Tinkercad</span></div>
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj3')">✓</div><span>Générer 3 images IA de l'extérieur et de l'intérieur</span></div>
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj3')">✓</div><span>Écrire le script Python de calcul des surfaces</span></div>
+            <div class="proj-task"><div class="task-check" onclick="toggleTask(this,'proj3')">✓</div><span>Présenter oralement le projet à la famille (5 min)</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  VIEW 5 : PROGRESS
+════════════════════════════════════ -->
+<div id="progress" class="view">
+  <div class="topnav">
+    <button class="back-btn" onclick="showView('home')">← Accueil</button>
+    <span class="topnav-title">📈 Ma Progression</span>
+    <span class="topnav-xp" id="xp-topnav4">0 XP</span>
+  </div>
+  <div class="view-inner">
+
+    <!-- Streak -->
+    <div style="background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:24px;margin-bottom:20px;text-align:center">
+      <div class="streak-fire" id="streak-fire">🔥</div>
+      <div class="streak-num" id="streak-display">0</div>
+      <div class="streak-label">JOURS CONSÉCUTIFS</div>
+      <p style="font-size:13px;color:#888;margin-top:8px">Reviens chaque jour pour maintenir ta flamme !</p>
+    </div>
+
+    <!-- Skills -->
+    <div class="prog-grid">
+      <div class="prog-card">
+        <div class="prog-card-title">🏛 Compétences Architecture</div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-name">Dessin technique</span><span class="skill-pct" id="sk-dessin">0%</span></div>
+          <div class="skill-bar"><div class="skill-fill arch-fill" id="skb-dessin" style="width:0%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-name">Histoire archi</span><span class="skill-pct" id="sk-histoire">0%</span></div>
+          <div class="skill-bar"><div class="skill-fill arch-fill" id="skb-histoire" style="width:0%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-name">Observation</span><span class="skill-pct" id="sk-observation">0%</span></div>
+          <div class="skill-bar"><div class="skill-fill arch-fill" id="skb-observation" style="width:0%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-name">Maths / Échelle</span><span class="skill-pct" id="sk-maths">0%</span></div>
+          <div class="skill-bar"><div class="skill-fill arch-fill" id="skb-maths" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="prog-card">
+        <div class="prog-card-title">🤖 Compétences IA</div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-name">Prompt writing</span><span class="skill-pct" id="sk-prompt">0%</span></div>
+          <div class="skill-bar"><div class="skill-fill ai-fill" id="skb-prompt" style="width:0%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-name">Python</span><span class="skill-pct" id="sk-python">0%</span></div>
+          <div class="skill-bar"><div class="skill-fill ai-fill" id="skb-python" style="width:0%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-name">Comprendre l'IA</span><span class="skill-pct" id="sk-comprendre">0%</span></div>
+          <div class="skill-bar"><div class="skill-fill ai-fill" id="skb-comprendre" style="width:0%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-name">Éthique IA</span><span class="skill-pct" id="sk-ethique">0%</span></div>
+          <div class="skill-bar"><div class="skill-fill ai-fill" id="skb-ethique" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level map -->
+    <div style="background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:22px;margin-bottom:20px">
+      <div style="font-family:'Fraunces',serif;font-size:15px;font-weight:700;margin-bottom:4px">🗺 Carte des niveaux</div>
+      <p style="font-size:12px;color:#888;margin-bottom:16px">Ton parcours de 12 à 18 ans</p>
+      <div class="level-map">
+        <div class="level-node" id="lnode-1">
+          <div class="node-circle current">⭐</div>
+          <div class="node-info">
+            <div class="node-title">Niveau 1 — Apprentie (12 ans)</div>
+            <div class="node-sub">Découverte : façades, matériaux, premiers prompts IA, Scratch</div>
+            <div class="node-status current-s">EN COURS</div>
+          </div>
+        </div>
+        <div class="level-node">
+          <div class="node-circle locked">🏠</div>
+          <div class="node-info">
+            <div class="node-title">Niveau 2 — Bâtisseuse (13 ans)</div>
+            <div class="node-sub">Urbanisme, Python, Tinkercad, prompts avancés, architecture du monde</div>
+            <div class="node-status locked-s">À DÉBLOQUER</div>
+          </div>
+        </div>
+        <div class="level-node">
+          <div class="node-circle locked">⚙️</div>
+          <div class="node-info">
+            <div class="node-title">Niveau 3 — Ingénieure (14 ans)</div>
+            <div class="node-sub">Structures, SketchUp, Python intermédiaire, IA créative</div>
+            <div class="node-status locked-s">À DÉBLOQUER</div>
+          </div>
+        </div>
+        <div class="level-node">
+          <div class="node-circle locked">🎯</div>
+          <div class="node-info">
+            <div class="node-title">Niveau 4 — Professionnelle (15 ans)</div>
+            <div class="node-sub">Grasshopper, Midjourney archi, données urbaines, portfolio</div>
+            <div class="node-status locked-s">À DÉBLOQUER</div>
+          </div>
+        </div>
+        <div class="level-node">
+          <div class="node-circle locked">🌟</div>
+          <div class="node-info">
+            <div class="node-title">Niveau 5-6 — Experte (16–18 ans)</div>
+            <div class="node-sub">AutoCAD, Revit, Data Science, BIM + IA, dossier ENSA</div>
+            <div class="node-status locked-s">À DÉBLOQUER</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity log -->
+    <div class="activity-log">
+      <div class="log-title">📋 Journal d'activités</div>
+      <div id="activity-log-items">
+        <div style="font-size:13px;color:#aaa;padding:12px 0;text-align:center">Complète des ateliers pour voir ton journal !</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<script>
+// ═══════════════════════════════════════════
+// DATA & STATE
+// ═══════════════════════════════════════════
+const STORAGE_KEY = 'archi_ia_app';
+
+let state = {
+  xp: 0,
+  level: 1,
+  streak: 0,
+  lastVisit: null,
+  exercisesDone: [],
+  projectTasks: {},
+  skills: {
+    dessin: 0, histoire: 0, observation: 0, maths: 0,
+    prompt: 0, python: 0, comprendre: 0, ethique: 0
+  },
+  log: []
+};
+
+const LEVELS = [
+  {min:0,   max:200,  title:'Apprentie', badges:['⭐']},
+  {min:200, max:450,  title:'Bâtisseuse', badges:['⭐','🏠']},
+  {min:450, max:800,  title:'Ingénieure', badges:['⭐','🏠','⚙️']},
+  {min:800, max:1300, title:'Créatrice', badges:['⭐','🏠','⚙️','🎨']},
+  {min:1300,max:2000, title:'Experte', badges:['⭐','🏠','⚙️','🎨','🏛']},
+  {min:2000,max:3000, title:'Architecte IA', badges:['⭐','🏠','⚙️','🎨','🏛','🤖']},
+];
+
+const SKILL_MAP = {
+  'observe': ['observation','dessin'],
+  'quiz':    ['histoire','observation'],
+  'defi':    ['dessin'],
+  'histoire':['histoire'],
+  'prompt':  ['prompt'],
+  'code':    ['python'],
+  'comprendre':['comprendre'],
+  'ethique': ['ethique']
+};
+
+const MISSIONS = [
+  {title:"Observer une façade", desc:"Prends 10 minutes pour dessiner une façade de bâtiment que tu vois depuis ta fenêtre. Compte les fenêtres, repère la symétrie.", time:"30 min"},
+  {title:"Écrire ton premier prompt IA", desc:"Décris en 5-6 phrases détaillées un bâtiment imaginaire pour une IA. Pense au style, aux matériaux, à la lumière.", time:"25 min"},
+  {title:"Découvrir Scratch", desc:"Va sur scratch.mit.edu et crée un personnage qui se déplace dans une maison que tu dessines toi-même.", time:"40 min"},
+  {title:"Résoudre le défi d'échelle", desc:"Mesure ta chambre et dessine-la à l'échelle 1/100 sur une feuille A4. Chaque centimètre = 1 mètre !", time:"35 min"},
+  {title:"Histoire : les cathédrales", desc:"Lis l'atelier sur les cathédrales gothiques et fais le quiz. Ensuite cherche une image de Notre-Dame de Paris et repère les arc-boutants.", time:"30 min"},
+];
+
+// ═══════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function load() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try { state = {...state, ...JSON.parse(saved)}; } catch(e){}
+  }
+}
+
+// ═══════════════════════════════════════════
+// UI UPDATES
+// ═══════════════════════════════════════════
+function updateUI() {
+  // Level
+  let lvl = 0;
+  for (let i = 0; i < LEVELS.length; i++) {
+    if (state.xp >= LEVELS[i].min) lvl = i;
+  }
+  state.level = lvl + 1;
+  const lvlData = LEVELS[lvl];
+  const progress = Math.min(100, ((state.xp - lvlData.min) / (lvlData.max - lvlData.min)) * 100);
+
+  document.getElementById('level-num').textContent = state.level;
+  document.getElementById('level-title').textContent = lvlData.title;
+  document.getElementById('xp-cur').textContent = state.xp;
+  document.getElementById('xp-max').textContent = lvlData.max;
+  document.getElementById('xp-bar').style.width = progress + '%';
+
+  // Badges
+  const br = document.getElementById('badges-row');
+  br.innerHTML = '';
+  const allBadges = ['⭐','🏠','⚙️','🎨','🏛','🤖','💻','📐','🌿','🔮'];
+  allBadges.forEach((b, i) => {
+    const el = document.createElement('div');
+    el.className = 'badge' + (i < lvlData.badges.length ? '' : ' locked');
+    el.textContent = b;
+    el.title = i < lvlData.badges.length ? 'Badge débloqué !' : 'Encore ' + (LEVELS[Math.min(i, LEVELS.length-1)].min - state.xp) + ' XP pour débloquer';
+    br.appendChild(el);
+  });
+
+  // Stats
+  document.getElementById('stat-days').textContent = state.streak || 0;
+  document.getElementById('stat-exercises').textContent = state.exercisesDone.length;
+  document.getElementById('stat-projects').textContent = Object.keys(state.projectTasks).length;
+  document.getElementById('stat-ai').textContent = state.exercisesDone.filter(e => e.includes('ia')).length;
+
+  // XP topnav
+  ['xp-topnav','xp-topnav2','xp-topnav3','xp-topnav4'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = state.xp + ' XP';
+  });
+
+  // Skills
+  Object.entries(state.skills).forEach(([k,v]) => {
+    const pct = document.getElementById('sk-'+k);
+    const bar = document.getElementById('skb-'+k);
+    if (pct) pct.textContent = v + '%';
+    if (bar) bar.style.width = v + '%';
+  });
+
+  // Streak
+  const sEl = document.getElementById('streak-display');
+  const fEl = document.getElementById('streak-fire');
+  if (sEl) { sEl.textContent = state.streak || 0; }
+  if (fEl) { fEl.textContent = (state.streak||0) >= 7 ? '🔥' : (state.streak||0) >= 3 ? '⚡' : '💫'; }
+
+  // Activity log
+  const logEl = document.getElementById('activity-log-items');
+  if (logEl && state.log.length > 0) {
+    logEl.innerHTML = state.log.slice(-8).reverse().map(item => `
+      <div class="log-item">
+        <div class="log-dot ${item.type}"></div>
+        <div class="log-text">${item.text}</div>
+        <div class="log-xp">+${item.xp} XP</div>
+      </div>
+    `).join('');
+  }
+
+  // Disable completed exercises
+  state.exercisesDone.forEach(id => {
+    const btn = document.querySelector(`[data-exercise-id="${id}"]`);
+    if (btn) { btn.disabled = true; btn.textContent = '✓ Complété !'; }
+  });
+
+  // Project tasks
+  Object.entries(state.projectTasks).forEach(([taskId, done]) => {
+    if (done) {
+      const el = document.querySelector(`[data-task-id="${taskId}"]`);
+      if (el) el.classList.add('checked');
+    }
+  });
+}
+
+function updateProjectProgress(projId) {
+  const tasks = document.querySelectorAll(`#${projId}-tasks .task-check`);
+  const done = document.querySelectorAll(`#${projId}-tasks .task-check.checked`).length;
+  const total = tasks.length;
+  const pct = Math.round((done / total) * 100);
+  const pctEl = document.getElementById(`${projId}-pct`);
+  const barEl = document.getElementById(`${projId}-bar`);
+  if (pctEl) pctEl.textContent = pct + '%';
+  if (barEl) barEl.style.width = pct + '%';
+}
+
+// ═══════════════════════════════════════════
+// DATE & MISSION
+// ═══════════════════════════════════════════
+function initDate() {
+  const now = new Date();
+  const days = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  const months = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  document.getElementById('home-date').textContent =
+    days[now.getDay()] + ' ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+
+  // Streak check
+  const today = now.toDateString();
+  if (state.lastVisit !== today) {
+    const yesterday = new Date(now - 86400000).toDateString();
+    if (state.lastVisit === yesterday) {
+      state.streak = (state.streak || 0) + 1;
+    } else if (!state.lastVisit) {
+      state.streak = 1;
+    } else {
+      state.streak = 1; // reset
+    }
+    state.lastVisit = today;
+    save();
+  }
+
+  // Daily mission
+  const mIdx = now.getDay() % MISSIONS.length;
+  const m = MISSIONS[mIdx];
+  document.getElementById('today-mission').textContent = m.title;
+  document.getElementById('today-desc').textContent = m.desc;
+  document.getElementById('today-time').textContent = m.time;
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  updateUI();
+  if (id !== 'home') updateAllProjectProgress();
+}
+
+function updateAllProjectProgress() {
+  ['proj1','proj2','proj3'].forEach(updateProjectProgress);
+}
+
+// ═══════════════════════════════════════════
+// QUIZ ANSWERS
+// ═══════════════════════════════════════════
+function answer(btn, correct, qId) {
+  const opts = btn.closest('.quiz-opts');
+  if (opts.querySelector('.correct, .wrong')) return; // already answered
+  btn.classList.add(correct ? 'correct' : 'wrong');
+
+  const okFb = document.getElementById('fb-'+qId);
+  const koFb = document.getElementById('fb-'+qId+'-ko');
+  if (correct && okFb) { okFb.classList.add('show'); }
+  if (!correct && koFb) { koFb.classList.add('show'); }
+  if (!correct && okFb) {
+    // Show correct after wrong
+    setTimeout(() => {
+      opts.querySelectorAll('.quiz-opt').forEach(o => {
+        if (!o.classList.contains('wrong')) o.classList.add('correct');
+      });
+    }, 800);
+  }
+}
+
+// ═══════════════════════════════════════════
+// COMPLETE EXERCISE
+// ═══════════════════════════════════════════
+let exerciseCounter = 0;
+
+function completeExercise(btn, xp, message) {
+  if (btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = '✓ Complété !';
+
+  const card = btn.closest('.exercise-card');
+  const cat = card.dataset.cat || card.dataset.iaCat || 'general';
+  const isAI = !!card.dataset.iaCat;
+  const uid = (isAI ? 'ia-' : 'arch-') + (++exerciseCounter) + '-' + Date.now();
+
+  state.exercisesDone.push(uid);
+  state.xp += xp;
+
+  // Skills update
+  const skills = SKILL_MAP[cat] || [];
+  skills.forEach(s => {
+    state.skills[s] = Math.min(100, (state.skills[s] || 0) + 15);
+  });
+
+  // Log
+  state.log.push({
+    text: message,
+    xp: xp,
+    type: isAI ? 'ai' : 'arch',
+    date: new Date().toLocaleDateString('fr')
+  });
+
+  save();
+  updateUI();
+  showToast('🎉 ' + message + ' <span class="t-xp">+' + xp + ' XP</span>');
+  if (xp >= 40) launchConfetti();
+}
+
+// ═══════════════════════════════════════════
+// PROJECT TASKS
+// ═══════════════════════════════════════════
+function toggleTask(el, projId) {
+  const taskId = projId + '-' + [...el.closest('.proj-tasks').querySelectorAll('.task-check')].indexOf(el);
+  el.classList.toggle('checked');
+  state.projectTasks[taskId] = el.classList.contains('checked');
+  save();
+  updateProjectProgress(projId);
+
+  // XP for tasks
+  if (el.classList.contains('checked')) {
+    state.xp += 10;
+    state.log.push({text: 'Étape de projet complétée !', xp: 10, type: 'mixed', date: new Date().toLocaleDateString('fr')});
+    save();
+    updateUI();
+    showToast('✓ Étape complétée <span class="t-xp">+10 XP</span>');
+  }
+}
+
+// ═══════════════════════════════════════════
+// FILTER EXERCISES
+// ═══════════════════════════════════════════
+function filterExercises(cat, chipEl) {
+  document.querySelectorAll('.module-strip .mod-chip').forEach(c => c.classList.remove('active'));
+  chipEl.classList.add('active');
+  document.querySelectorAll('#arch-exercises .exercise-card').forEach(card => {
+    card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'block' : 'none';
+  });
+}
+
+function filterIA(cat, chipEl) {
+  document.querySelectorAll('#ia .module-strip .mod-chip').forEach(c => c.classList.remove('active'));
+  chipEl.classList.add('active');
+  document.querySelectorAll('#ia-exercises .exercise-card').forEach(card => {
+    card.style.display = (cat === 'all' || card.dataset.iaCat === cat) ? 'block' : 'none';
+  });
+}
+
+// ═══════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// ═══════════════════════════════════════════
+// CONFETTI
+// ═══════════════════════════════════════════
+function launchConfetti() {
+  const colors = ['#C4952A','#9B6FD0','#4A8FAA','#C05C3A','#5C7A5A','#FFD700'];
+  for (let i = 0; i < 40; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.cssText = `
+        left:${Math.random()*100}vw;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        border-radius:${Math.random()>0.5?'50%':'2px'};
+        width:${6+Math.random()*8}px;
+        height:${6+Math.random()*8}px;
+        animation-duration:${1.5+Math.random()*1.5}s;
+        animation-delay:${Math.random()*0.4}s;
+      `;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3000);
+    }, i * 30);
+  }
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+load();
+initDate();
+updateUI();
+updateAllProjectProgress();
+</script>
+</body>
+</html>
